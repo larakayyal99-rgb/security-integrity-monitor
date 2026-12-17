@@ -1,0 +1,5 @@
+application=NordicSecurityMonitor
+environment=training
+logging=enabled
+mfa_required=true
+session_timeout=30

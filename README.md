@@ -109,4 +109,4 @@ I reviewed the suggestions and tested the program manually to check the results.
 
 I learned how to calculate a file's SHA-256 hash and compare it with a saved baseline.
 
-I also practised using functions, JSON, file paths and error handling. Using Git helped me save changes and keep track of different versions of the project.
+I also practised using functions, JSON, file paths and error handling. 

@@ -94,11 +94,6 @@ The program only checks the file when it is run. It does not monitor the file co
 
 It also reads the whole file into memory, so this version is mainly intended for small files.
 
-## Git and version control
-
-I used Git to save versions of the project during development. I created commits after completing changes and checking the results.
-
-The project is published on GitHub as part of my portfolio.
 
 ## Use of AI
 

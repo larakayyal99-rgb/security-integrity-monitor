@@ -1,131 +1,113 @@
-# Security Integrity Monitor 1.0
+# Security Integrity Monitor
 
-Ett Pythonprojekt som kontrollerar om en simulerad
-konfigurationsfil har ändrats.
+I built this project as part of my cybersecurity studies. It is a small Python program that checks whether a file's content has changed.
 
-## Syfte
+The program uses SHA-256 to compare the current file with a saved reference called a baseline. The configuration file in this project is simulated.
 
-Programmet läser filens bytes och beräknar ett SHA-256-hashvärde.
-Värdet kan sparas som en baseline och jämföras med filens
-hashvärde vid en senare kontroll.
+## How it works
 
-Filintegritet innebär här att kontrollera om filens byteinnehåll
-är oförändrat jämfört med den sparade referensen.
+The program reads the file as bytes and calculates its SHA-256 hash.
 
-## Projektets filer
+When creating a baseline, it saves this hash in `baseline.json`. When checking the file later, it calculates a new hash and compares it with the saved one.
 
-- main.py: Visar menyn och skriver ut resultatet.
-- integrity.py: Innehåller funktionerna för hashberäkning,
-  skapande av baseline och jämförelse.
-- test_files/system_config.txt: Innehåller simulerade inställningar.
-- baseline.json: Lagrar filens referensvärde.
-- README.md: Beskriver projektet och testerna.
-- .gitignore: Anger vilka filer Git ska ignorera.
+The integrity check does not update the baseline.
 
-## Krav
+## Project files
 
-Python 3 behövs. Programmet använder bara standardbiblioteket:
+- `main.py`: Shows the menu and runs the selected action.
+- `integrity.py`: Contains the functions for calculating hashes, creating a baseline and checking file integrity.
+- `baseline.json`: Stores the reference hash.
+- `test_files/system_config.txt`: Contains the simulated configuration used for testing.
+- `.gitignore`: Tells Git which files to ignore.
+- `README.md`: Explains the project and how to use it.
 
-- pathlib
-- hashlib
-- json
+## Requirements
 
-## Starta programmet
+The program requires Python 3.
 
-Öppna terminalen i projektmappen och kör:
+It uses `hashlib`, `json` and `pathlib` from Python's standard library, so no extra packages need to be installed.
 
+## How to run
+
+Open a terminal in the project folder and run:
+
+```bash
 python main.py
+```
 
-## Skapa en baseline
+The menu shows:
 
-Kontrollera först att system_config.txt har rätt innehåll.
+```text
+1. Create baseline
+2. Check integrity
+```
 
-Välj 1 i menyn och skriv CREATE för att spara referensvärdet
-i baseline.json.
+### Create a baseline
 
-Hashvärdet beräknas av Python. Det skrivs inte in manuellt.
+Choose `1` and type `CREATE` to confirm.
 
-Om en baseline redan finns ersätts den när detta alternativ
-bekräftas. Därför ska alternativet bara användas när ett nytt
-referensvärde ska sparas avsiktligt.
+The file should contain known, correct content before creating a baseline. Creating a new baseline replaces the existing one.
 
-## Kontrollera filen
+### Check integrity
 
-Välj 2 i menyn.
+Choose `2` to compare the current file with the saved baseline.
 
-Programmet läser referensvärdet och beräknar filens aktuella
-SHA-256-hash. Sedan jämförs värdena.
+The program shows the file name, the algorithm, whether the files are available and the result.
 
-Baseline ändras inte vid kontrollen.
+## Results
 
-## Resultat
+| Result | Meaning |
+| --- | --- |
+| `BASELINE_CREATED` | The reference hash was saved. |
+| `MATCH` | The file content matches the baseline. |
+| `CHANGED` | The file content is different from the baseline. |
+| `FILE_MISSING` | The configuration file could not be found. |
+| `BASELINE_MISSING` | The baseline file or the reference for this file is missing. |
+| `BASELINE_INVALID` | The baseline contains invalid JSON or an invalid hash. |
+| `FILE_READ_ERROR` | The configuration file could not be read. |
+| `BASELINE_READ_ERROR` | The baseline file could not be read. |
+| `BASELINE_WRITE_ERROR` | The baseline could not be saved. |
 
-- MATCH: Filens hashvärde matchar referensvärdet.
-- CHANGED: Filens hashvärde skiljer sig från referensvärdet.
-- FILE_MISSING: Testfilen saknas.
-- BASELINE_MISSING: Baseline-filen eller referensvärdet
-  för testfilen saknas.
+## Testing
 
-## Testning
+I tested the program manually and compared the output with the expected result.
 
-Jag körde programmet och jämförde resultaten med det
-förväntade resultatet.
-
-| Test | Förväntat resultat | Faktiskt resultat |
+| Test | Expected result | Actual result |
 | --- | --- | --- |
-| Oförändrad fil | MATCH | MATCH |
-| logging ändras från enabled till disabled | CHANGED | CHANGED |
-| logging återställs till enabled | MATCH | MATCH |
-| Testfilen byter namn tillfälligt | FILE_MISSING | FILE_MISSING |
-| Baseline-filen byter namn tillfälligt | BASELINE_MISSING | Ej bekräftat |
+| Check the unchanged file against its baseline | MATCH | MATCH |
+| Change `logging=enabled` to `logging=disabled` | CHANGED | CHANGED |
+| Restore the original content | MATCH | MATCH |
+| Rename the configuration file temporarily | FILE_MISSING | FILE_MISSING |
+| Rename the baseline file temporarily | BASELINE_MISSING | BASELINE_MISSING |
 
-Efter testerna ska filnamnen och testfilens ursprungliga
-innehåll återställas.
+After testing, I restored the original file names and configuration.
 
-## AI-granskning och förbättringsförslag
+These tests cover the main behaviour of the program. They do not cover every possible error, such as permission problems or an invalid baseline.
 
-Vid AI-granskningen föreslogs att programmet även ska hantera
-felaktig JSON i baseline.json med resultatet BASELINE_INVALID.
+## Limitations
 
-Genomförandet och testresultatet för den förbättringen är
-ännu inte bekräftade i denna dokumentation.
+`CHANGED` means that the content has changed. It does not show who changed it or whether the change was harmful.
 
-## Begränsningar
+`MATCH` means that the file matches the baseline. It does not prove that the file is safe. The baseline must come from a trusted version of the file and should be protected from unwanted changes.
 
-CHANGED visar att filens innehåll skiljer sig från referensen.
-Det betyder inte automatiskt att ett intrång har skett.
-Även en tillåten ändring, en extra rad eller ett mellanslag
-kan ändra hashvärdet.
+The program only checks the file when it is run. It does not monitor the file continuously.
 
-En baseline måste skapas från en fil med känt och korrekt
-innehåll. Referensvärdet behöver också skyddas mot
-obehöriga ändringar.
+It also reads the whole file into memory, so this version is mainly intended for small files.
 
-MATCH visar att innehållet matchar referensen. Det garanterar
-inte att filen är säker om referensen från början var felaktig.
+## Git and version control
 
-Programmet visar inte vem som ändrade filen eller varför.
-En tillfällig ändring som återställs före kontrollen upptäcks inte.
+I used Git to save versions of the project during development. I created commits after completing changes and checking the results.
 
-Hela filen läses in i minnet. Alla typer av fel hanteras inte,
-till exempel behörighetsfel eller skrivfel.
+The project is published on GitHub as part of my portfolio.
 
-Projektet använder endast simulerade inställningar.
+## Use of AI
 
-## Versionshantering
+I used ChatGPT to help write and correct the code, explain error messages and suggest improvements. I also used it to help write the documentation.
 
-Git används för att spara projektets utveckling och följa
-ändringar.
+I reviewed the suggestions and tested the program manually to check the results.
 
-En första commit skapades när projektfilerna var på plats:
+## What I learned
 
-Initialize integrity monitoring project
+I learned how to calculate a file's SHA-256 hash and compare it with a saved baseline.
 
-## AI-användning
-
-Jag använde ChatGPT för att planera lösningen, få hjälp
-att skriva koden och få förklaringar till de olika delarna.
-
-AI hjälpte mig också att felsöka ett importfel och granska
-programmet. Jag körde testerna själv och jämförde resultaten
-med det som skulle hända.
+I also practised using functions, JSON, file paths and error handling. Using Git helped me save changes and keep track of different versions of the project.

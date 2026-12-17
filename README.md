@@ -102,8 +102,7 @@ The project is published on GitHub as part of my portfolio.
 
 ## Use of AI
 
-I used ChatGPT to help write and correct the code, explain error messages and suggest improvements. I also used it to help write the documentation.
-
+I used ChatGPT to help write and correct the code, explain error messages and suggest improvements.
 I reviewed the suggestions and tested the program manually to check the results.
 
 ## What I learned
